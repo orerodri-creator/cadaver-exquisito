@@ -437,6 +437,10 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
 .wr-btn:disabled { opacity: .6; cursor: progress; }
 .wr-actions { display: grid; gap: 10px; justify-items: start; }
 .wr-zone { position: absolute; top: 70px; bottom: 0; z-index: 1; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wr-zone { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.wr-frame.paused .wr-bars i.now::after { animation-play-state: paused; }
+.wr-frame.paused .wr-top { opacity: .35; transition: opacity .3s; }
+.wr-frame { user-select: none; -webkit-user-select: none; }
 .wr-zone.prev { left: 0; width: 30%; } .wr-zone.next { right: 0; width: 70%; }
 @media (prefers-reduced-motion: reduce) { .wr-card > *, .wr-words li, .wr-dots i, .wr-mosaic span, .wr-photo img { animation: none; } .wr-map .trip { animation: none; stroke-dashoffset: 0; } .wr-map circle { animation: none; opacity: 1; } }
 </style>
@@ -1693,8 +1697,31 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
       const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = nf(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1 && wrEl.contains(el)) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     });
+    wr.paused = false; wr.left = WR_MS; wr.t0 = performance.now();
     if (!c.last) wr.timer = setTimeout(() => wrGo(wr.i + 1), WR_MS);
   }
+  /* Hold to read: pressing the card freezes it and its bar (the music keeps playing), letting go resumes. */
+  function wrPause() {
+    if (!wr.gid || wr.paused || !wr.cards.length || wr.cards[wr.i].last) return;
+    clearTimeout(wr.timer); wr.left = Math.max(300, wr.left - (performance.now() - wr.t0)); wr.paused = true;
+    wrEl.querySelector('.wr-frame')?.classList.add('paused');
+  }
+  function wrResume() {
+    if (!wr.paused) return;
+    wr.paused = false; wr.t0 = performance.now(); wr.timer = setTimeout(() => wrGo(wr.i + 1), wr.left);
+    wrEl.querySelector('.wr-frame')?.classList.remove('paused');
+  }
+  let wrHold = null;
+  wrEl.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.wr-zone')) return;
+    clearTimeout(wrHold); wr.held = false;
+    wrHold = setTimeout(() => { wr.held = true; wrPause(); }, 220);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => wrEl.addEventListener(ev, () => {
+    clearTimeout(wrHold);
+    if (wr.held) { wrResume(); wr.suppress = true; wr.held = false; setTimeout(() => { wr.suppress = false; }, 400); }
+  }));
+  wrEl.addEventListener('contextmenu', e => { if (e.target.closest('.wr-zone')) e.preventDefault(); });
   /* Shareable summary (1080×1920): the collective numbers, plus this device's stop when there is one. */
   async function summaryBlob() {
     await Promise.all(['500 80px "Bodoni Moda"', 'italic 500 80px "Bodoni Moda"', '400 30px "IBM Plex Mono"'].map(f => document.fonts.load(f).catch(() => {})));
@@ -1749,6 +1776,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   wrEl.addEventListener('click', async e => {
     const b = e.target.closest('[data-wr]'); if (!b || !wr.gid) return;
     const a = b.dataset.wr;
+    if ((a === 'next' || a === 'prev') && wr.suppress) { wr.suppress = false; return; }
     if (a === 'start') wrStart();
     else if (a === 'next') wrGo(wr.i + 1);
     else if (a === 'prev') wrGo(wr.i - 1);
