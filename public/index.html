@@ -428,6 +428,17 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
 .wr-tally b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 8.5dvh, 4.6rem); line-height: 1; font-variant-numeric: tabular-nums; min-width: 3.2ch; }
 .wr-tally span.e { font-size: clamp(1.8rem, 5.5dvh, 3rem); letter-spacing: 0; }
 .wr-tally span { font-family: var(--font-mono); font-size: clamp(.85rem, 2.2dvh, 1.1rem); letter-spacing: .14em; text-transform: uppercase; }
+.wr-stk { list-style: none; padding: 0; display: grid; gap: clamp(6px, 1.4dvh, 12px); width: 100%; }
+.wr-stk li { display: grid; grid-template-columns: 2ch auto 1fr; align-items: center; gap: 14px; animation: wrIn .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.4s + var(--i) * .22s); }
+.wr-stk b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.8rem, 5.5dvh, 2.8rem); color: var(--r); text-align: right; }
+.wr-stk img { width: clamp(56px, 11dvh, 96px); height: clamp(56px, 11dvh, 96px); object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,.18)); }
+.wr-stk span { font-family: var(--font-mono); font-size: .9rem; letter-spacing: .1em; opacity: .7; }
+.wr-stkmap { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 1.4dvh, 12px) 6px; width: 100%; position: relative; }
+.wr-stkmap li { display: grid; justify-items: center; gap: 3px; animation: wrPopDot .5s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(.3s + var(--i) * .12s); }
+.wr-stkmap img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.wr-stkmap small { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+.wr-stkmap li.pk img { outline: 2px solid #FF9A7E; outline-offset: 2px; border-radius: 6px; }
+.wr-stkmap li.pk small { color: #FF9A7E; opacity: 1; }
 .wr-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.6dvh, 14px); width: min(100%, 300px); }
 .wr-dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255,255,255,.15); animation: wrPopDot .5s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(.3s + var(--i) * .06s); }
 @keyframes wrPopDot { from { transform: scale(0); } to { transform: none; } }
@@ -1614,6 +1625,9 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   /* The class WhatsApp group, counted on the coordinator's computer: only totals, no names or messages. */
   const CHAT = { msgs: 14074, days: 571, peakDay: '15 de mayo de 2025', peakN: 602, jaja: 827, gracias: 693, clap: 198,
     hours: [286, 26, 1, 0, 1, 1, 17, 117, 172, 331, 742, 773, 641, 588, 487, 391, 445, 661, 1117, 2325, 1878, 1563, 1002, 509] };
+  /* Stickers of the class group: the five most sent and the favourite of each month (files in /stickers). */
+  const STICKERS = { total: 652, top: [{"src": "s07.webp", "n": 6}, {"src": "s08.webp", "n": 6}, {"src": "s14.webp", "n": 6}, {"src": "s04.webp", "n": 5}, {"src": "s06.webp", "n": 5}],
+    months: [{"m": "ago 25", "src": "s01.webp", "n": 29}, {"m": "sep 25", "src": "s05.webp", "n": 24}, {"m": "oct 25", "src": "s06.webp", "n": 65}, {"m": "nov 25", "src": "s08.webp", "n": 97}, {"m": "dic 25", "src": "s09.webp", "n": 39}, {"m": "feb 26", "src": "s02.webp", "n": 10}, {"m": "mar 26", "src": "s11.webp", "n": 13}, {"m": "abr 26", "src": "s12.webp", "n": 2}, {"m": "may 26", "src": "s13.webp", "n": 32}, {"m": "jun 26", "src": "s13.webp", "n": 10}, {"m": "jul 26", "src": "s03.webp", "n": 19}, {"m": "ago 26", "src": "s14.webp", "n": 18}, {"m": "sep 26", "src": "s14.webp", "n": 24}, {"m": "oct 26", "src": "s02.webp", "n": 18}, {"m": "nov 26", "src": "s10.webp", "n": 34}] };
   function wrCards(d, mineN) {
     const cards = [];
     cards.push({ bg: 'ink', html: `<p class="wr-k">Cartografía sensible</p>
@@ -1642,6 +1656,12 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     cards.push({ bg: 'red', html: `<p class="wr-k">Y entre mensaje y mensaje</p>
       <ul class="wr-tally"><li><b data-count="${CHAT.jaja}">0</b><span>jajas</span></li><li><b data-count="${CHAT.gracias}">0</b><span>gracias</span></li><li><b data-count="${CHAT.clap}">0</b><span class="e">👏</span></li></ul>
       <p class="wr-p">El día que más hablamos fue el ${CHAT.peakDay}: ${CHAT.peakN} mensajes.</p>` });
+    cards.push({ bg: 'paper', html: `<p class="wr-k">Los stickers más mandados</p>
+      <ol class="wr-stk">${STICKERS.top.map((t, i) => `<li style="--i:${i}"><b>${i + 1}</b><img src="/stickers/${t.src}" alt=""><span>×${t.n}</span></li>`).join('')}</ol>` });
+    const peak = STICKERS.months.reduce((a, m) => m.n > a.n ? m : a);
+    cards.push({ bg: 'ink', html: `<p class="wr-k">La cursada en stickers</p>
+      <ol class="wr-stkmap">${STICKERS.months.map((m, i) => `<li class="${m === peak ? 'pk' : ''}" style="--i:${i}"><img src="/stickers/${m.src}" alt=""><small>${m.m}</small></li>`).join('')}</ol>
+      <p class="wr-p">${nf(STICKERS.total)} stickers en total. El mes más stickero: ${peak.m.replace(/(\w+) (\d+)/, (_, a, b) => ({ ene: 'enero', feb: 'febrero', mar: 'marzo', abr: 'abril', may: 'mayo', jun: 'junio', jul: 'julio', ago: 'agosto', sep: 'septiembre', oct: 'octubre', nov: 'noviembre', dic: 'diciembre' })[a] + ' de 20' + b)}, con ${peak.n}.</p>` });
     if (d.cols.length) cards.push({ bg: 'ink', html: `<p class="wr-k">Nuestros colores</p>
       <div class="wr-dots">${d.cols.map((c, i) => `<i style="--c:${esc(c)};--i:${i}"></i>`).join('')}</div>
       ${d.fav.length ? `<p class="wr-h sm">${d.fav.map(f => f.name).join(' y ')}</p><p class="wr-p">${d.fav.length > 1 ? 'fueron los más elegidos' : 'fue el más elegido'}: ${d.favN} veces${d.fav.length > 1 ? ' cada uno' : ''}</p>`
@@ -1694,6 +1714,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
       <button class="wr-btn primary" data-wr="start">Empezar</button><button class="wr-btn" data-wr="exit">Volver</button></div></div>`;
   }
   function wrStart() {
+    [...new Set([...STICKERS.top, ...STICKERS.months].map(x => x.src))].forEach(src => { const im = new Image(); im.src = '/stickers/' + src; });
     const m = myLines[wr.gid];
     wr.cards = wrCards(wr.data, m && m.lines && m.lines.length ? m.lines[0].n : 0);
     if (music.state === 'ready' && !music.on) toggleMusic(true);
