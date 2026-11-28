@@ -418,6 +418,16 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
 .wr-words b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: calc(var(--s) * clamp(1.1rem, 3dvh, 1.6rem)); line-height: 1.05; text-transform: uppercase; }
 .wr-words li:first-child b { color: var(--r); }
 .wr-words small { font-family: var(--font-mono); font-size: .75rem; opacity: .6; }
+.wr-hours { display: flex; align-items: flex-end; gap: 3px; width: 100%; height: clamp(90px, 18dvh, 170px); }
+.wr-hours i { flex: 1; height: var(--h); background: rgba(245,240,230,.35); border-radius: 2px 2px 0 0; transform-origin: bottom; animation: wrGrow .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.6s + var(--i) * .04s); }
+.wr-hours i.pk { background: #FF9A7E; }
+@keyframes wrGrow { from { transform: scaleY(0); } to { transform: none; } }
+.wr-hlab { display: flex; justify-content: space-between; width: 100%; margin-top: -6px; font-family: var(--font-mono); font-size: .65rem; letter-spacing: .08em; opacity: .6; }
+.wr-tally { list-style: none; padding: 0; display: grid; gap: 4px; }
+.wr-tally li { display: flex; align-items: baseline; gap: 14px; }
+.wr-tally b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2.6rem, 8.5dvh, 4.6rem); line-height: 1; font-variant-numeric: tabular-nums; min-width: 3.2ch; }
+.wr-tally span.e { font-size: clamp(1.8rem, 5.5dvh, 3rem); letter-spacing: 0; }
+.wr-tally span { font-family: var(--font-mono); font-size: clamp(.85rem, 2.2dvh, 1.1rem); letter-spacing: .14em; text-transform: uppercase; }
 .wr-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.6dvh, 14px); width: min(100%, 300px); }
 .wr-dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255,255,255,.15); animation: wrPopDot .5s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(.3s + var(--i) * .06s); }
 @keyframes wrPopDot { from { transform: scale(0); } to { transform: none; } }
@@ -1601,6 +1611,9 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   const nf = n => Number(n).toLocaleString('es-AR');
   const two = n => String(n).padStart(2, '0');
   const placeOf = s => s && s.k ? placeLabel(s.k) : '';
+  /* The class WhatsApp group, counted on the coordinator's computer: only totals, no names or messages. */
+  const CHAT = { msgs: 14074, days: 571, peakDay: '15 de mayo de 2025', peakN: 602, jaja: 827, gracias: 693, clap: 198,
+    hours: [286, 26, 1, 0, 1, 1, 17, 117, 172, 331, 742, 773, 641, 588, 487, 391, 445, 661, 1117, 2325, 1878, 1563, 1002, 509] };
   function wrCards(d, mineN) {
     const cards = [];
     cards.push({ bg: 'ink', html: `<p class="wr-k">Cartografía sensible</p>
@@ -1620,6 +1633,15 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     cards.push({ bg: 'paper', html: `<p class="wr-k">Escribimos</p>
       <p class="wr-big"><span data-count="${d.words}">0</span></p><p class="wr-p">palabras, ${nf(d.unique)} distintas. Las que más volvieron:</p>
       <ol class="wr-words">${d.top.map(([w, n], i) => `<li style="--i:${i};--s:${(1.9 - i * .17).toFixed(2)}"><b>${esc(w)}</b><small>×${n}</small></li>`).join('')}</ol>` });
+    const hmax = Math.max(...CHAT.hours);
+    cards.push({ bg: 'ink', html: `<p class="wr-k">En el chat del grupo</p>
+      <p class="wr-big"><span data-count="${CHAT.msgs}">0</span></p>
+      <p class="wr-p">mensajes en ${CHAT.days} días. Casi siempre a las 7 de la tarde, casi siempre un jueves.</p>
+      <div class="wr-hours" aria-hidden="true">${CHAT.hours.map((n, h) => `<i class="${h === 19 ? 'pk' : ''}" style="--h:${Math.max(2, n / hmax * 100).toFixed(1)}%;--i:${h}"></i>`).join('')}</div>
+      <div class="wr-hlab" aria-hidden="true"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div>` });
+    cards.push({ bg: 'red', html: `<p class="wr-k">Y entre mensaje y mensaje</p>
+      <ul class="wr-tally"><li><b data-count="${CHAT.jaja}">0</b><span>jajas</span></li><li><b data-count="${CHAT.gracias}">0</b><span>gracias</span></li><li><b data-count="${CHAT.clap}">0</b><span class="e">👏</span></li></ul>
+      <p class="wr-p">El día que más hablamos fue el ${CHAT.peakDay}: ${CHAT.peakN} mensajes.</p>` });
     if (d.cols.length) cards.push({ bg: 'ink', html: `<p class="wr-k">Nuestros colores</p>
       <div class="wr-dots">${d.cols.map((c, i) => `<i style="--c:${esc(c)};--i:${i}"></i>`).join('')}</div>
       ${d.fav.length ? `<p class="wr-h sm">${d.fav.map(f => f.name).join(' y ')}</p><p class="wr-p">${d.fav.length > 1 ? 'fueron los más elegidos' : 'fue el más elegido'}: ${d.favN} veces${d.fav.length > 1 ? ' cada uno' : ''}</p>`
