@@ -365,6 +365,80 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
 @keyframes pinIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (max-aspect-ratio: 1/1) { .proj-map { grid-template-columns: 1fr; } .map-main { height: 52vh; justify-self: center; } }
 .mine .v { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; overflow-wrap: anywhere; }
+/* ---------- Resumen del recorrido (story cards) ---------- */
+.wrap-ov { position: fixed; inset: 0; z-index: 31; background: #0f1416; display: grid; place-items: center; }
+.wr-frame { --p: #ECE6D8; --i: #1F2C30; --r: #C2462E; position: relative; overflow: hidden; width: 100vw; height: 100dvh;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); color: var(--i); background: var(--p) var(--contour); font-family: var(--font-body); }
+@media (min-width: 600px) { .wr-frame { border-radius: 14px; height: min(94dvh, calc(100vw * 16 / 9)); width: min(100vw, calc(94dvh * 9 / 16)); box-shadow: 0 20px 80px rgba(0,0,0,.5); } }
+.wr-bg-ink { background: #1F2C30; color: #F5F0E6; }
+.wr-bg-red { background: #C2462E; color: #FBF8F1; }
+.wr-bg-mine { background: color-mix(in srgb, var(--c) 55%, #1F2C30); color: #FBF8F1; }
+.wr-photo { position: absolute; inset: 0; z-index: 0; }
+.wr-photo img { width: 100%; height: 100%; object-fit: cover; opacity: .38; mix-blend-mode: luminosity; filter: blur(2px); animation: wrZoom 9s ease-out both; }
+.wr-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,20,22,.2), rgba(15,20,22,.75)); }
+@keyframes wrZoom { from { transform: scale(1.12); } to { transform: none; } }
+.wr-bars { position: relative; z-index: 3; display: flex; gap: 4px; padding: 12px 14px 0; }
+.wr-bars i { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .25; overflow: hidden; position: relative; }
+.wr-bars i.done { opacity: .9; }
+.wr-bars i.now { opacity: 1; background: color-mix(in srgb, currentColor 25%, transparent); }
+.wr-bars i.now::after { content: ""; position: absolute; inset: 0; background: currentColor; transform-origin: left; animation: wrBar var(--d) linear both; }
+.wr-bars.still i.now::after { animation: none; }
+@keyframes wrBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.wr-top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.wr-ic { background: none; border: 0; color: inherit; font-size: 1.15rem; cursor: pointer; padding: 4px 8px; position: relative; z-index: 4; }
+.wr-card { position: relative; z-index: 2; display: grid; align-content: center; justify-items: start; gap: clamp(10px, 2.2dvh, 22px); padding: 0 clamp(22px, 7%, 40px) 40px; min-height: 0; overflow: hidden; pointer-events: none; }
+.wr-card button, .wr-card .wr-actions { pointer-events: auto; }
+.wr-card > * { margin: 0; animation: wrIn .8s cubic-bezier(.2,.7,.2,1) both; }
+.wr-card > *:nth-child(2) { animation-delay: .15s; } .wr-card > *:nth-child(3) { animation-delay: .3s; } .wr-card > *:nth-child(4) { animation-delay: .45s; } .wr-card > *:nth-child(5) { animation-delay: .6s; } .wr-card > *:nth-child(6) { animation-delay: .75s; }
+@keyframes wrIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.wr-k { font-family: var(--font-mono); font-size: clamp(.68rem, 1.9dvh, .9rem); letter-spacing: .18em; text-transform: uppercase; color: var(--r); }
+.wr-bg-ink .wr-k, .wr-bg-mine .wr-k { color: #FF9A7E; } .wr-bg-red .wr-k { color: #FBF8F1; opacity: .85; }
+.wr-h { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(2rem, 6.4dvh, 3.6rem); line-height: 1; letter-spacing: -.01em; }
+.wr-h.sm { font-size: clamp(1.7rem, 5dvh, 2.8rem); }
+.wr-p { font-size: clamp(.92rem, 2.3dvh, 1.15rem); line-height: 1.4; opacity: .85; max-width: 30ch; }
+.wr-mono { font-family: var(--font-mono); font-size: .85rem; letter-spacing: .1em; opacity: .8; }
+.wr-big { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(3.4rem, 12dvh, 6.6rem); line-height: .95; color: var(--r); font-variant-numeric: tabular-nums; }
+.wr-big.sm { font-size: clamp(2.6rem, 8dvh, 4.4rem); }
+.wr-bg-red .wr-big, .wr-bg-ink .wr-big { color: #FBF8F1; }
+.has-map { align-content: start; padding-top: 2dvh; grid-template-rows: auto auto auto minmax(0, 1fr); }
+.wr-map { justify-self: center; width: auto; height: 100%; max-width: 100%; min-height: 0; }
+.wr-map .arg { fill: #F6F1E5; stroke: var(--i); stroke-width: 2.4; }
+.wr-map .trip { fill: none; stroke: var(--r); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wrDraw 4.6s .6s ease-in-out forwards; }
+.wr-map circle { fill: var(--r); stroke: #F6F1E5; stroke-width: 3; opacity: 0; animation: wrPop .4s ease both; animation-delay: inherit; }
+@keyframes wrDraw { to { stroke-dashoffset: 0; } }
+@keyframes wrPop { from { opacity: 0; transform: scale(0); transform-box: fill-box; transform-origin: center; } to { opacity: 1; transform: none; transform-box: fill-box; transform-origin: center; } }
+.wr-ends { display: grid; gap: 14px; width: 100%; }
+.wr-ends > div { display: grid; gap: 2px; }
+.wr-ends small { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.wr-ends b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1.9rem, 5.4dvh, 2.8rem); line-height: 1; }
+.wr-ends span { font-size: .9rem; opacity: .85; }
+.wr-ends > i { display: block; width: 2px; height: clamp(30px, 6dvh, 60px); margin-left: 12px; background: repeating-linear-gradient(currentColor 0 6px, transparent 6px 11px); opacity: .7; }
+.wr-words { list-style: none; padding: 0; display: grid; gap: 2px; }
+.wr-words li { display: flex; align-items: baseline; gap: 10px; animation: wrIn .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.5s + var(--i) * .14s); }
+.wr-words b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: calc(var(--s) * clamp(1.1rem, 3dvh, 1.6rem)); line-height: 1.05; text-transform: uppercase; }
+.wr-words li:first-child b { color: var(--r); }
+.wr-words small { font-family: var(--font-mono); font-size: .75rem; opacity: .6; }
+.wr-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.6dvh, 14px); width: min(100%, 300px); }
+.wr-dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255,255,255,.15); animation: wrPopDot .5s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(.3s + var(--i) * .06s); }
+@keyframes wrPopDot { from { transform: scale(0); } to { transform: none; } }
+.wr-mosaic { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: 100%; }
+.wr-mosaic span { aspect-ratio: 1; overflow: hidden; border-radius: 3px; outline: 2px solid var(--c); outline-offset: -2px; animation: wrPopDot .5s ease both; animation-delay: calc(.2s + var(--i) * .05s); }
+.wr-mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wr-q { font-family: var(--font-display); font-size: clamp(1.05rem, 2.9dvh, 1.5rem); line-height: 1.25; margin: 0; display: grid; gap: 8px; }
+.wr-q.lg { font-size: clamp(1.25rem, 3.4dvh, 1.85rem); }
+.wr-q cite { font-family: var(--font-mono); font-style: normal; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.wr-chain { display: grid; gap: 4px; padding-left: 14px; border-left: 2px dashed currentColor; width: 100%; }
+.wr-chain small { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.wr-chain b { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: clamp(1rem, 2.6dvh, 1.35rem); line-height: 1.25; }
+.wr-chain.me { border-left: 4px solid var(--c); }
+.wr-chain.me b { font-style: normal; font-size: clamp(1.1rem, 3dvh, 1.55rem); }
+.wr-btn { font: inherit; font-size: .95rem; font-weight: 600; padding: 12px 20px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.wr-btn.primary { background: #FBF8F1; color: #1F2C30; border-color: #FBF8F1; }
+.wr-btn:disabled { opacity: .6; cursor: progress; }
+.wr-actions { display: grid; gap: 10px; justify-items: start; }
+.wr-zone { position: absolute; top: 70px; bottom: 0; z-index: 1; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wr-zone.prev { left: 0; width: 30%; } .wr-zone.next { right: 0; width: 70%; }
+@media (prefers-reduced-motion: reduce) { .wr-card > *, .wr-words li, .wr-dots i, .wr-mosaic span, .wr-photo img { animation: none; } .wr-map .trip { animation: none; stroke-dashoffset: 0; } .wr-map circle { animation: none; opacity: 1; } }
 </style>
 </head>
 <body>
@@ -386,6 +460,7 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
   <footer class="foot"><span id="whoami"></span><span class="credit">Cartografía sensible colectiva · Taller de Integración Final · Ciclo de Complementación Curricular en Gestión Cultural · Escuela de Artes, Medios e Innovación · UNLaM</span></footer>
 </div>
 <div id="proj" class="proj" hidden></div>
+<div id="wrap" class="wrap-ov" hidden></div>
 <dialog id="expoDlg" class="expo-dlg" aria-label="Ventana"></dialog>
 <div id="toast" class="toast" hidden></div>
 
@@ -458,6 +533,7 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
     if (h === 'nueva') return { view: 'new' };
     if (h.startsWith('p-')) return { view: 'game', gid: h.slice(2) };
     if (h.startsWith('proy-')) return { view: 'proj', gid: h.slice(5) };
+    if (h.startsWith('resumen-')) return { view: 'wrapped', gid: h.slice(8) };
     if (h === 'ensayo' || h.startsWith('ensayo-')) { const [, eg = '', key = ''] = h.split('-'); return { view: 'proj', gid: 'ensayo', eg, key }; }
     if (h === 'ventanas') return { view: 'ventanas' };
     if (h === 'muestra') return { view: 'muestra' };
@@ -588,7 +664,7 @@ dialog.expo-dlg::backdrop { background: rgba(31, 44, 48, .72); }
           <div class="poem ${anim ? 'unfold' : ''}">
             ${lines.length ? lines.map((l, i) => `<div class="verse" style="--i:${i}"><span class="v">${esc(l.text)}</span><span class="who">${esc(l.name || 'Anónimo')}${l.place ? `<span class="place">${esc(l.place)}</span>` : ''}</span></div>`).join('') : '<p class="small">Nadie llegó a escribir.</p>'}
           </div>
-          <div class="row"><a class="btn primary" href="#proy-${esc(g.id)}">Modo proyección</a><a class="btn" href="#muestra-${esc(g.id)}">Ver la muestra</a><button class="btn" data-act="copy">Copiar poema</button><a class="btn" href="/api/export.txt?id=${esc(g.id)}" download>Descargar poema (.txt)</a>${share}</div>
+          <div class="row"><a class="btn primary" href="#proy-${esc(g.id)}">Modo proyección</a><a class="btn primary" href="#resumen-${esc(g.id)}">Ver el resumen</a><a class="btn" href="#muestra-${esc(g.id)}">Ver la muestra</a><button class="btn" data-act="copy">Copiar poema</button><a class="btn" href="/api/export.txt?id=${esc(g.id)}" download>Descargar poema (.txt)</a>${share}</div>
           ${manage}
         </div>`;
       return;
@@ -1355,10 +1431,352 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     return list;
   }
 
+  /* ---------- Instagram story (1080×1920): one person's stop of the trip ---------- */
+  const STORY_W = 1080, STORY_H = 1920;
+  function loadImg(src) {
+    return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+  }
+  function wrapText(ctx, text, maxW) {
+    const words = String(text).trim().split(/\s+/), lines = [];
+    let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+  function spaced(ctx, text, x, y, track, align) {  // canvas letter-spacing for mono kickers
+    const chars = [...text], wTot = chars.reduce((s, c) => s + ctx.measureText(c).width + track, -track);
+    let cx = align === 'right' ? x - wTot : align === 'center' ? x - wTot / 2 : x;
+    const a = ctx.textAlign; ctx.textAlign = 'left';
+    chars.forEach(c => { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + track; });
+    ctx.textAlign = a; return wTot;
+  }
+  async function storyBlob(en, g) {
+    await Promise.all(['500 80px "Bodoni Moda"', 'italic 500 40px "Bodoni Moda"', '400 30px "IBM Plex Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+    const l = en.line, w = en.win;
+    const color = w ? w.color : '#BFB49D';
+    const name = (l.name || (w && w.name) || 'Anónimo').trim();
+    const placeText = (l.place || (w && w.place) || '').trim();
+    const c = coordsOf(l.place) || (w && coordsOf(w.place));
+    const cv = document.createElement('canvas'); cv.width = STORY_W; cv.height = STORY_H;
+    const x = cv.getContext('2d');
+    const PAPER = '#ECE6D8', INK = '#1F2C30', RED = '#C2462E';
+    const photo = w ? await loadImg(winSrc(w)).catch(() => null) : null;
+    if (photo) {
+      const s = Math.max(STORY_W / photo.width, STORY_H / photo.height), pw = photo.width * s, ph = photo.height * s;
+      x.drawImage(photo, (STORY_W - pw) / 2, (STORY_H - ph) / 2, pw, ph);
+      x.globalCompositeOperation = 'color'; x.globalAlpha = .5; x.fillStyle = color; x.fillRect(0, 0, STORY_W, STORY_H);
+      x.globalCompositeOperation = 'soft-light'; x.globalAlpha = .35; x.fillRect(0, 0, STORY_W, STORY_H);
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+      let gr = x.createLinearGradient(0, STORY_H, 0, STORY_H * .38);
+      gr.addColorStop(0, 'rgba(12,14,16,.9)'); gr.addColorStop(.45, 'rgba(12,14,16,.62)'); gr.addColorStop(1, 'rgba(12,14,16,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, STORY_W, STORY_H);
+      gr = x.createLinearGradient(0, 0, 0, 300);
+      gr.addColorStop(0, 'rgba(236,230,216,.95)'); gr.addColorStop(.6, 'rgba(236,230,216,.8)'); gr.addColorStop(1, 'rgba(236,230,216,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, STORY_W, 300);
+    } else {
+      x.fillStyle = PAPER; x.fillRect(0, 0, STORY_W, STORY_H);
+      x.globalAlpha = .22; x.fillStyle = color; x.fillRect(0, 0, STORY_W, STORY_H); x.globalAlpha = 1;
+      x.strokeStyle = 'rgba(31,44,48,.08)'; x.lineWidth = 1.5;
+      for (let i = 0; i <= STORY_W; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, STORY_H); x.stroke(); }
+      for (let i = 0; i <= STORY_H; i += 90) { x.beginPath(); x.moveTo(0, i); x.lineTo(STORY_W, i); x.stroke(); }
+    }
+    const light = !!photo;  // text over the dark lower half of the photo
+    // header (top band, inside Instagram's safe zone)
+    x.font = '400 26px "IBM Plex Mono"'; x.fillStyle = INK; x.textBaseline = 'alphabetic';
+    spaced(x, 'CARTOGRAFÍA SENSIBLE', 72, 200, 4);
+    x.fillStyle = RED; spaced(x, 'TIF · UNLAM', STORY_W - 72, 200, 4, 'right');
+    x.strokeStyle = 'rgba(31,44,48,.5)'; x.setLineDash([6, 6]); x.lineWidth = 2;
+    x.beginPath(); x.moveTo(72, 232); x.lineTo(STORY_W - 72, 232); x.stroke(); x.setLineDash([]);
+    // little map with this stop
+    if (c) {
+      const s = .56, mx = STORY_W - 72 - MAP.W * s, my = 290;
+      x.save(); x.translate(mx, my); x.scale(s, s);
+      x.fillStyle = 'rgba(246,241,229,.92)'; x.strokeStyle = INK; x.lineWidth = 2.2 / s;
+      const p = new Path2D(MAP.arg); x.fill(p); x.stroke(p);
+      const [dx, dy] = mainXY(c);
+      x.fillStyle = RED; x.strokeStyle = '#F6F1E5'; x.lineWidth = 5;
+      x.beginPath(); x.arc(dx, dy, 15, 0, Math.PI * 2); x.fill(); x.stroke();
+      x.strokeStyle = RED; x.lineWidth = 3; x.beginPath(); x.arc(dx, dy, 30, 0, Math.PI * 2); x.stroke();
+      x.restore();
+    }
+    // text block, laid out from the bottom up
+    const maxW = STORY_W - 144;
+    let size = 86, lines;
+    do { x.font = `500 ${size}px "Bodoni Moda"`; lines = wrapText(x, l.text, maxW); size -= 4; } while (lines.length > 6 && size > 48);
+    size += 4; const lh = size * 1.14;
+    const bottom = 1560;
+    const signY = bottom, verseEnd = signY - 70, verseTop = verseEnd - lh * (lines.length - 1);
+    const prevY = verseTop - size - 30, kickY = prevY - 70;
+    const two = n => String(n).padStart(2, '0');
+    x.fillStyle = light ? '#FF9A7E' : RED; x.font = '400 28px "IBM Plex Mono"';
+    spaced(x, `PARADA ${two(en.n)} / ${two(en.total)}${c ? ' · ' + fmtCoords(c) : ''}`, 72, kickY, 4);
+    x.fillStyle = light ? 'rgba(245,240,230,.8)' : 'rgba(31,44,48,.7)'; x.font = 'italic 500 38px "Bodoni Moda"';
+    x.fillText(en.prev ? `… ${lastWordsOf(en.prev, en.peek)}` : 'punto de partida', 72, prevY);
+    x.fillStyle = light ? '#FBF8F1' : INK; x.font = `500 ${size}px "Bodoni Moda"`;
+    if (light) { x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 24; }
+    lines.forEach((t, i) => x.fillText(t, 72, verseTop + i * lh));
+    x.shadowBlur = 0;
+    // signature: color pin + name — place
+    x.fillStyle = color; x.strokeStyle = light ? '#F5F0E6' : INK; x.lineWidth = 3;
+    x.beginPath(); x.arc(86, signY - 10, 13, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.font = '400 30px "IBM Plex Mono"'; x.fillStyle = light ? '#F5F0E6' : INK;
+    const nw = spaced(x, name.toUpperCase().slice(0, 40), 118, signY, 3);
+    if (placeText) {
+      x.fillStyle = light ? 'rgba(245,240,230,.75)' : 'rgba(31,44,48,.65)'; x.font = '400 26px "IBM Plex Mono"';
+      const pl = wrapText(x, '— ' + placeText.toUpperCase().slice(0, 80), maxW - 46);
+      pl.slice(0, 2).forEach((t, i) => spaced(x, t, 118, signY + 48 + i * 38, 2));
+    }
+    // footer
+    x.fillStyle = light ? 'rgba(245,240,230,.7)' : 'rgba(31,44,48,.6)'; x.font = '400 22px "IBM Plex Mono"';
+    spaced(x, 'CADÁVER EXQUISITO · LIC. EN ARTE Y GESTIÓN CULTURAL', STORY_W / 2, 1700, 3, 'center');
+    return new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+  }
+  const storyName = en => `cartografia-sensible-verso-${String(en.n).padStart(2, '0')}-${((en.line.name || 'anonimo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30)) || 'anonimo'}.jpg`;
+  function saveBlob(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function downloadStory(en, g, btn) {
+    if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Preparando imagen…'; }
+    try {
+      const blob = await storyBlob(en, g), name = storyName(en);
+      const file = new File([blob], name, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') saveBlob(blob, name); }
+      } else { saveBlob(blob, name); toast('Imagen descargada.'); }
+    } catch (_) { toast('No pude armar la imagen. Probá de nuevo.'); }
+    if (btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+  }
+  async function downloadAllStories(g, btn) {
+    const list = expoEntries(g).filter(en => en.line);
+    btn.disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      btn.textContent = `Descargando ${i + 1} de ${list.length}…`;
+      try { saveBlob(await storyBlob(list[i], g), storyName(list[i])); } catch (_) {}
+      await new Promise(r => setTimeout(r, 450));
+    }
+    btn.disabled = false; btn.textContent = 'Descargar todas las historias'; toast('Listo: se descargaron todas las imágenes.');
+  }
+
+  /* ---------- Resumen del recorrido: story-style cards, collective + this device's own stop ---------- */
+  const WR_MS = 7000;
+  const wrEl = document.getElementById('wrap');
+  let wr = { gid: null, i: 0, cards: [], timer: null, data: null };
+  const STOP = new Set(('de la el en y que a los las un una unos unas del se por con mi me lo al su sus es para como nos sin o u más mas le les ya fue fui entre cada tu te todo toda todos todas esa ese esos esas este esta estos estas eso esto hay ni muy si sí no ser era son fueron hace hacer donde cuando también pero desde hasta sobre tan otro otra otros otras porque aunque mismo misma mientras nosotros vos yo ella él ellos ellas nuestro nuestra nuestros nuestras').split(' '));
+  function kmBetween(a, b) {
+    const r = d => d * Math.PI / 180;
+    const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  }
+  const UNLAM = [-34.6703, -58.5629];
+  const colorName = hex => (SWATCHES.find(([c]) => c === String(hex).toLowerCase()) || [, null])[1];
+  function wrapData(g) {
+    const lines = g.lines || [];
+    const stops = lines.map((l, i) => {
+      const w = winById(l.window), k = placeKey(l.place) || placeKey(w && w.place);
+      return { l, n: i + 1, w, k, c: k ? GAZ.get(k) : null };
+    });
+    const located = stops.filter(s => s.c);
+    const north = located.reduce((a, s) => !a || s.c[0] > a.c[0] ? s : a, null);
+    const south = located.reduce((a, s) => !a || s.c[0] < a.c[0] ? s : a, null);
+    const words = lines.flatMap(l => (l.text.toLowerCase().match(/[a-záéíóúñü]+/g) || []));
+    const freq = new Map();
+    words.filter(w => w.length > 3 && !STOP.has(w)).forEach(w => freq.set(w, (freq.get(w) || 0) + 1));
+    const top = [...freq].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7);
+    const cols = windows.map(w => w.color.toLowerCase());
+    const cc = new Map(); cols.forEach(c => cc.set(c, (cc.get(c) || 0) + 1));
+    const max = Math.max(0, ...cc.values());
+    const fav = [...cc].filter(([, n]) => n === max && max > 1).map(([c]) => ({ c, name: colorName(c) })).filter(x => x.name);
+    return {
+      g, stops, count: lines.length, hands: g.hands, places: mapPlaces(g).length, trip: trip(g),
+      north, south, span: north && south && north !== south ? Math.round(kmBetween(north.c, south.c)) : 0,
+      words: words.length, unique: new Set(words).size, top, cols, fav, favN: max,
+      first: lines[0], last: lines[lines.length - 1]
+    };
+  }
+  const nf = n => Number(n).toLocaleString('es-AR');
+  const two = n => String(n).padStart(2, '0');
+  const placeOf = s => s && s.k ? placeLabel(s.k) : '';
+  function wrCards(d, mineN) {
+    const cards = [];
+    cards.push({ bg: 'ink', html: `<p class="wr-k">Cartografía sensible</p>
+      <h1 class="wr-h">${d.hands} voces.<br>Un recorrido.</h1>
+      <p class="wr-p">Lic. en Arte y Gestión Cultural · UNLaM</p>` });
+    if (d.trip.km) cards.push({ bg: 'paper', map: true, html: `<p class="wr-k">Entre todos recorrimos</p>
+      <p class="wr-big"><span data-count="${d.trip.km}">0</span> km</p>
+      <p class="wr-p">de verso en verso, por ${d.places} lugares del país</p>
+      <svg class="wr-map" viewBox="0 0 ${MAP.W} ${MAP.H}" aria-hidden="true"><path class="arg" d="${MAP.arg}"/>
+        ${d.trip.pts.length > 1 ? `<path class="trip" pathLength="1" d="${d.trip.pts.map((c, i) => { const [x, y] = mainXY(c); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('')}"/>` : ''}
+        ${d.trip.pts.map((c, i) => { const [x, y] = mainXY(c); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" style="animation-delay:${(i / d.trip.pts.length * 4).toFixed(2)}s"/>`; }).join('')}
+      </svg>` });
+    if (d.span) cards.push({ bg: 'red', html: `<p class="wr-k">De punta a punta</p>
+      <div class="wr-ends"><div><small>Más al norte</small><b>${esc(placeOf(d.north))}</b><span>${esc(d.north.l.name || '')}</span></div>
+      <i></i><div><small>Más al sur</small><b>${esc(placeOf(d.south))}</b><span>${esc(d.south.l.name || '')}</span></div></div>
+      <p class="wr-big sm"><span data-count="${d.span}">0</span> km</p><p class="wr-p">separaron a quienes cursaron más lejos entre sí</p>` });
+    cards.push({ bg: 'paper', html: `<p class="wr-k">Escribimos</p>
+      <p class="wr-big"><span data-count="${d.words}">0</span></p><p class="wr-p">palabras, ${nf(d.unique)} distintas. Las que más volvieron:</p>
+      <ol class="wr-words">${d.top.map(([w, n], i) => `<li style="--i:${i};--s:${(1.9 - i * .17).toFixed(2)}"><b>${esc(w)}</b><small>×${n}</small></li>`).join('')}</ol>` });
+    if (d.cols.length) cards.push({ bg: 'ink', html: `<p class="wr-k">Nuestros colores</p>
+      <div class="wr-dots">${d.cols.map((c, i) => `<i style="--c:${esc(c)};--i:${i}"></i>`).join('')}</div>
+      ${d.fav.length ? `<p class="wr-h sm">${d.fav.map(f => f.name).join(' y ')}</p><p class="wr-p">${d.fav.length > 1 ? 'fueron los más elegidos' : 'fue el más elegido'}: ${d.favN} veces${d.fav.length > 1 ? ' cada uno' : ''}</p>`
+        : `<p class="wr-p">${d.cols.length} colores para ${d.cols.length} ventanas</p>`}` });
+    if (windows.length) cards.push({ bg: 'ink', html: `<p class="wr-k">El aula que fuimos</p>
+      <div class="wr-mosaic">${windows.slice(0, 30).map((w, i) => `<span style="--c:${esc(w.color)};--i:${i}"><img src="${winSrc(w)}" alt=""></span>`).join('')}</div>
+      <p class="wr-p">${plural(windows.length, 'ventana', 'ventanas')}, una misma clase</p>` });
+    if (d.first && d.last && d.count > 1) cards.push({ bg: 'paper', html: `<p class="wr-k">Empezamos así</p>
+      <blockquote class="wr-q">«${esc(d.first.text)}»<cite>${esc(d.first.name || '')}</cite></blockquote>
+      <p class="wr-k">y terminamos así</p>
+      <blockquote class="wr-q">«${esc(d.last.text)}»<cite>${esc(d.last.name || '')}</cite></blockquote>` });
+    const me = mineN && d.stops[mineN - 1];
+    if (me) {
+      const prev = d.stops[mineN - 2], next = d.stops[mineN], color = me.w ? me.w.color : '#C2462E';
+      cards.push({ bg: 'mine', color, photo: me.w, html: `<p class="wr-k">Y vos</p>
+        <h1 class="wr-h">Fuiste la parada ${two(me.n)}</h1>
+        <p class="wr-p">de ${d.count}${me.k ? `, desde <b>${esc(placeOf(me))}</b>` : ''}</p>
+        ${me.c ? `<p class="wr-mono">${fmtCoords(me.c)}</p>` : ''}
+        <blockquote class="wr-q lg">«${esc(me.l.text)}»</blockquote>` });
+      cards.push({ bg: 'paper', html: `<p class="wr-k">Tu lugar en la cadena</p>
+        ${prev ? `<div class="wr-chain"><small>Recibiste de ${esc(prev.l.name || 'alguien')}</small><b>… ${esc(lastWordsOf(prev.l.text, d.g.peek))}</b></div>` : '<div class="wr-chain"><small>Vos abriste el poema</small><b>punto de partida</b></div>'}
+        <div class="wr-chain me" style="--c:${esc(color)}"><small>Escribiste</small><b>${esc(me.l.text)}</b></div>
+        ${next ? `<div class="wr-chain"><small>Y le pasaste a ${esc(next.l.name || 'alguien')}</small><b>… ${esc(lastWordsOf(me.l.text, d.g.peek))}</b></div>` : '<div class="wr-chain"><small>Vos cerraste el poema</small><b>punto de llegada</b></div>'}` });
+      if (me.c) { const km = Math.round(kmBetween(me.c, UNLAM));
+        cards.push({ bg: 'red', html: `<p class="wr-k">Tu distancia</p>
+          ${km < 8 ? `<h1 class="wr-h">Cursaste<br>al lado de la UNLaM</h1>` : `<p class="wr-p">Cursaste a</p><p class="wr-big"><span data-count="${km}">0</span> km</p><p class="wr-p">de la UNLaM, en San Justo</p>`}
+          <button class="wr-btn" data-wr="mystory">Compartir mi parada</button>` }); }
+    }
+    cards.push({ bg: 'ink', last: true, html: `<p class="wr-k">Cartografía sensible</p>
+      <h1 class="wr-h">Gracias por<br>el recorrido</h1>
+      <p class="wr-p">${d.hands} voces · ${d.places} lugares${d.trip.km ? ` · ${nf(d.trip.km)} km` : ''}</p>
+      <div class="wr-actions"><button class="wr-btn primary" data-wr="share">Compartir en Instagram</button>
+      <button class="wr-btn" data-wr="again">Ver de nuevo</button><button class="wr-btn" data-wr="exit">Salir</button></div>` });
+    return cards;
+  }
+  function closeWrap() {
+    clearTimeout(wr.timer); if (music.on) toggleMusic(false);
+    wr = { gid: null, i: 0, cards: [], timer: null, data: null };
+    wrEl.hidden = true; wrEl.innerHTML = ''; document.body.classList.remove('projecting');
+  }
+  function viewWrapped(gid) {
+    const g = games.find(x => x.id === gid);
+    if (!g || g.status !== 'done') { closeWrap(); app.innerHTML = `<a class="back" href="#">← Volver</a><div class="empty"><p class="eyebrow">Todavía no</p><p>El resumen se habilita cuando el poema está revelado.</p></div>`; return; }
+    if (wr.gid === gid) return;
+    wr = { gid, i: -1, cards: [], timer: null, data: wrapData(g) };
+    loadMusic(); if (myLines[gid] === undefined) loadMine(gid);
+    document.body.classList.add('projecting'); wrEl.hidden = false;
+    wrEl.innerHTML = `<div class="wr-frame wr-bg-ink"><div class="wr-bars"></div><div class="wr-top"><span></span><span><button class="wr-ic" data-wr="exit" aria-label="Salir">✕</button></span></div><div class="wr-card on"><p class="wr-k">Cartografía sensible</p>
+      <h1 class="wr-h">Nuestro recorrido,<br>en resumen</h1><p class="wr-p">Subí el volumen y tocá para empezar.</p>
+      <button class="wr-btn primary" data-wr="start">Empezar</button><button class="wr-btn" data-wr="exit">Volver</button></div></div>`;
+  }
+  function wrStart() {
+    const m = myLines[wr.gid];
+    wr.cards = wrCards(wr.data, m && m.lines && m.lines.length ? m.lines[0].n : 0);
+    if (music.state === 'ready' && !music.on) toggleMusic(true);
+    wrGo(0);
+  }
+  function wrGo(i) {
+    if (!wr.gid || !wr.cards.length) return;
+    i = Math.max(0, Math.min(wr.cards.length - 1, i));
+    wr.i = i; clearTimeout(wr.timer);
+    const c = wr.cards[i];
+    const bars = wr.cards.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}" style="--d:${WR_MS}ms"></i>`).join('');
+    const photo = c.photo ? `<div class="wr-photo" style="--c:${esc(c.color)}"><img src="${winSrc(c.photo)}" alt=""></div>` : '';
+    wrEl.innerHTML = `<div class="wr-frame wr-bg-${c.bg}" style="${c.color ? `--c:${esc(c.color)}` : ''}">${photo}
+      <div class="wr-bars${c.last ? ' still' : ''}">${bars}</div>
+      <div class="wr-top"><span>Parada ${i + 1} / ${wr.cards.length}</span><span>
+        ${music.state === 'ready' ? `<button class="wr-ic" data-wr="music" aria-label="${music.on ? 'Apagar música' : 'Música'}">${music.on ? '♪' : '♪̸'}</button>` : ''}
+        <button class="wr-ic" data-wr="exit" aria-label="Salir">✕</button></span></div>
+      <div class="wr-card on${c.map ? ' has-map' : ''}">${c.html}</div>
+      ${c.last ? '' : '<button class="wr-zone prev" data-wr="prev" aria-label="Anterior"></button><button class="wr-zone next" data-wr="next" aria-label="Siguiente"></button>'}
+    </div>`;
+    wrEl.querySelectorAll('[data-count]').forEach(el => {
+      const to = +el.dataset.count, t0 = performance.now(), dur = 1800;
+      const step = t => { const k = Math.min(1, (t - t0) / dur); el.textContent = nf(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1 && wrEl.contains(el)) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+    if (!c.last) wr.timer = setTimeout(() => wrGo(wr.i + 1), WR_MS);
+  }
+  /* Shareable summary (1080×1920): the collective numbers, plus this device's stop when there is one. */
+  async function summaryBlob() {
+    await Promise.all(['500 80px "Bodoni Moda"', 'italic 500 80px "Bodoni Moda"', '400 30px "IBM Plex Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+    const d = wr.data, m = myLines[wr.gid], me = m && m.lines && m.lines.length ? d.stops[m.lines[0].n - 1] : null;
+    const cv = document.createElement('canvas'); cv.width = STORY_W; cv.height = STORY_H;
+    const x = cv.getContext('2d'), INK = '#1F2C30', RED = '#C2462E';
+    x.fillStyle = '#ECE6D8'; x.fillRect(0, 0, STORY_W, STORY_H);
+    x.strokeStyle = 'rgba(31,44,48,.07)'; x.lineWidth = 1.5;
+    for (let i = 0; i <= STORY_W; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, STORY_H); x.stroke(); }
+    for (let i = 0; i <= STORY_H; i += 90) { x.beginPath(); x.moveTo(0, i); x.lineTo(STORY_W, i); x.stroke(); }
+    x.font = '400 26px "IBM Plex Mono"'; x.fillStyle = INK; spaced(x, 'CARTOGRAFÍA SENSIBLE', 72, 200, 4);
+    x.fillStyle = RED; spaced(x, 'TIF · UNLAM', STORY_W - 72, 200, 4, 'right');
+    x.strokeStyle = 'rgba(31,44,48,.5)'; x.setLineDash([6, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(72, 232); x.lineTo(STORY_W - 72, 232); x.stroke(); x.setLineDash([]);
+    x.fillStyle = INK; x.font = 'italic 500 92px "Bodoni Moda"'; x.fillText('Nuestro recorrido,', 72, 350); x.fillText('en resumen', 72, 452);
+    // map with every stop and the trip
+    const s = .62, mx = STORY_W - 72 - MAP.W * s, my = 520;
+    x.save(); x.translate(mx, my); x.scale(s, s);
+    const p = new Path2D(MAP.arg); x.fillStyle = '#F6F1E5'; x.fill(p); x.strokeStyle = INK; x.lineWidth = 3; x.stroke(p);
+    if (d.trip.pts.length > 1) { x.strokeStyle = RED; x.lineWidth = 3.5; x.setLineDash([10, 8]); x.globalAlpha = .75; x.beginPath(); d.trip.pts.forEach((c, i) => { const [a, b] = mainXY(c); i ? x.lineTo(a, b) : x.moveTo(a, b); }); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; }
+    d.trip.pts.forEach(c => { const [a, b] = mainXY(c); x.fillStyle = RED; x.strokeStyle = '#F6F1E5'; x.lineWidth = 4; x.beginPath(); x.arc(a, b, 10, 0, Math.PI * 2); x.fill(); x.stroke(); });
+    x.restore();
+    // numbers column
+    const stat = (n, label, y) => { x.fillStyle = RED; x.font = 'italic 500 104px "Bodoni Moda"'; x.fillText(n, 72, y); x.fillStyle = INK; x.font = '400 26px "IBM Plex Mono"'; spaced(x, label, 76, y + 46, 4); };
+    stat(String(d.hands), 'VOCES', 640); stat(String(d.places), 'LUGARES', 830);
+    if (d.trip.km) stat(nf(d.trip.km), 'KM RECORRIDOS', 1020);
+    stat(nf(d.words), 'PALABRAS', d.trip.km ? 1210 : 1020);
+    // top words + colors
+    let y = 1340;
+    x.fillStyle = 'rgba(31,44,48,.6)'; x.font = '400 24px "IBM Plex Mono"'; spaced(x, 'LAS QUE MÁS VOLVIERON', 72, y, 4);
+    x.fillStyle = INK; x.font = 'italic 500 50px "Bodoni Moda"';
+    x.fillText(d.top.slice(0, 4).map(([w]) => w).join(' · '), 72, y + 66);
+    y += 130;
+    const r = 17, gap = 8, per = Math.min(d.cols.length, 25);
+    d.cols.slice(0, per).forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(72 + r + i * (r * 2 + gap), y, r, 0, Math.PI * 2); x.fill(); });
+    if (me) {
+      y += 90; x.strokeStyle = 'rgba(31,44,48,.5)'; x.setLineDash([6, 6]); x.lineWidth = 2; x.beginPath(); x.moveTo(72, y - 40); x.lineTo(STORY_W - 72, y - 40); x.stroke(); x.setLineDash([]);
+      x.fillStyle = me.w ? me.w.color : RED; x.beginPath(); x.arc(90, y + 2, 16, 0, Math.PI * 2); x.fill();
+      x.fillStyle = INK; x.font = '400 28px "IBM Plex Mono"';
+      spaced(x, `MI PARADA: ${two(me.n)} / ${two(d.count)}${me.k ? ' · ' + placeOf(me).toUpperCase() : ''}`.slice(0, 52), 124, y + 12, 3);
+    }
+    x.fillStyle = 'rgba(31,44,48,.6)'; x.font = '400 22px "IBM Plex Mono"';
+    spaced(x, 'CADÁVER EXQUISITO · LIC. EN ARTE Y GESTIÓN CULTURAL', STORY_W / 2, 1720, 3, 'center');
+    return new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+  }
+  async function shareImage(blob, name) {
+    const file = new File([blob], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    saveBlob(blob, name); toast('Imagen descargada. Pasala al celular para subirla a tus historias.');
+  }
+  wrEl.addEventListener('click', async e => {
+    const b = e.target.closest('[data-wr]'); if (!b || !wr.gid) return;
+    const a = b.dataset.wr;
+    if (a === 'start') wrStart();
+    else if (a === 'next') wrGo(wr.i + 1);
+    else if (a === 'prev') wrGo(wr.i - 1);
+    else if (a === 'again') wrGo(0);
+    else if (a === 'music') { toggleMusic(); const ic = wrEl.querySelector('[data-wr="music"]'); if (ic) ic.textContent = music.on ? '♪' : '♪̸'; }
+    else if (a === 'exit') { const id = wr.gid; closeWrap(); location.hash = 'p-' + id; }
+    else if (a === 'share' || a === 'mystory') {
+      clearTimeout(wr.timer); b.disabled = true; const label = b.textContent; b.textContent = 'Preparando imagen…';
+      try {
+        if (a === 'share') await shareImage(await summaryBlob(), 'cartografia-sensible-resumen.jpg');
+        else { const g = wr.data.g, n = myLines[wr.gid].lines[0].n, i = n - 1;
+          const en = { line: g.lines[i], n, total: g.lines.length, prev: i ? g.lines[i - 1].text : '', peek: g.peek, win: winById(g.lines[i].window) };
+          await shareImage(await storyBlob(en, g), storyName(en)); }
+      } catch (_) { toast('No pude armar la imagen. Probá de nuevo.'); }
+      b.disabled = false; b.textContent = label;
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (!wr.gid || wrEl.hidden) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); wr.cards.length ? wrGo(wr.i + 1) : wrStart(); }
+    else if (e.key === 'ArrowLeft') wrGo(wr.i - 1);
+    else if (e.key === 'Escape') { const id = wr.gid; closeWrap(); location.hash = 'p-' + id; }
+  });
+
   function viewExpo(gid) {
     const done = games.filter(x => x.status === 'done');
     const g = gid ? done.find(x => x.id === gid) : done[0];
-    expo.list = expoEntries(g);
+    expo.list = expoEntries(g); expo.g = g;
     const tile = (en, i) => {
       const w = en.win, l = en.line;
       const name = (l && l.name) || (w && w.name) || 'Sin nombre';
@@ -1375,7 +1793,8 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
         <p class="eyebrow">Muestra · Cartografía sensible</p>
         <h2>${g ? esc(g.title) : 'Nuestras ventanas'}</h2>
         <p>${g ? 'Recorré los lugares desde donde cursamos. Tocá una ventana para leer el verso que se escribió desde ahí y las palabras de las que partió.' : 'Recorré los lugares desde donde cursamos. Cuando se revele el poema, cada ventana va a mostrar el verso que se escribió desde ahí.'}</p>
-        <div class="row">${g ? `<a class="btn primary" href="#proy-${esc(g.id)}">Ver en modo proyección</a><a class="btn" href="/api/export.txt?id=${esc(g.id)}" download>Descargar poema (.txt)</a>` : ''}<a class="btn quiet" href="#ventanas">Sumar mi ventana</a></div>
+        <div class="row">${g ? `<a class="btn primary" href="#resumen-${esc(g.id)}">Ver el resumen</a><a class="btn" href="#proy-${esc(g.id)}">Ver en modo proyección</a><a class="btn" href="/api/export.txt?id=${esc(g.id)}" download>Descargar poema (.txt)</a>` : ''}<a class="btn quiet" href="#ventanas">Sumar mi ventana</a>${g && created.has(g.id) ? '<button class="btn quiet" data-stories-all>Descargar todas las historias</button>' : ''}</div>
+        ${g ? '<p class="small">Tocá una ventana y después «Imagen para historias» para bajar la de cada verso.</p>' : ''}
       </section>
       ${expo.list.length ? `<div class="expo-grid">${expo.list.map(tile).join('')}</div>` : '<div class="empty"><p>Todavía no hay ventanas ni versos revelados para mostrar.</p></div>'}`;
   }
@@ -1398,6 +1817,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
         </div>
         <div class="dlg-nav">
           <button class="btn quiet" data-dlg="prev" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
+          ${l ? '<button class="btn primary" data-dlg="story">Imagen para historias</button>' : ''}
           <button class="btn" data-dlg="close">Cerrar</button>
           <button class="btn quiet" data-dlg="next" ${i === expo.list.length - 1 ? 'disabled' : ''}>Siguiente →</button>
         </div>
@@ -1405,8 +1825,10 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     if (!dlg.open) dlg.showModal();
   }
   app.addEventListener('click', e => { const t = e.target.closest('[data-expo]'); if (t) openExpo(+t.dataset.expo); });
+  app.addEventListener('click', e => { const b = e.target.closest('[data-stories-all]'); if (b && expo.g) downloadAllStories(expo.g, b); });
   dlg.addEventListener('click', e => {
     const b = e.target.closest('[data-dlg]');
+    if (b && b.dataset.dlg === 'story') { downloadStory(expo.list[expo.i], expo.g, b); return; }
     if (b) { const a = b.dataset.dlg; if (a === 'close') dlg.close(); else openExpo(expo.i + (a === 'next' ? 1 : -1)); return; }
     if (e.target === dlg) dlg.close();
   });
@@ -1444,7 +1866,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
               ${l.keep ? `<span class="small">Tiene que terminar con <b>«${esc(l.keep)}»</b>: esas palabras ya las leyó quien siguió. Lo de antes lo podés cambiar.</span>` : '<span class="small">Todavía nadie leyó el final de tu verso, así que podés cambiarlo entero.</span>'}
               <div class="row"><button class="btn primary" type="submit">Guardar verso</button><button class="btn quiet" type="button" data-mine="cancel">Cancelar</button></div>
             </form>`
-          : `<span>Verso nº ${l.n}: <span class="v">«${esc(l.text)}»</span>${m.done ? '' : ` <button class="linkish" type="button" data-mine="edit" data-n="${l.n}">Cambiar mi verso</button>`}</span>`).join('')}
+          : `<span>Verso nº ${l.n}: <span class="v">«${esc(l.text)}»</span>${m.done ? ` <button class="linkish" type="button" data-mine-story="${l.n}">Bajar mi imagen para historias</button>` : ` <button class="linkish" type="button" data-mine="edit" data-n="${l.n}">Cambiar mi verso</button>`}</span>`).join('')}
         <span class="small">Solo vos ves esto, desde este dispositivo.</span></div>`;
     } else if (g.status !== 'done') {
       el.innerHTML = `<div class="mine"><strong>Desde este dispositivo todavía no figura ningún verso tuyo.</strong>
@@ -1452,6 +1874,12 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     } else el.innerHTML = '';
   }
 
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-mine-story]'); if (!s) return;
+    const g = games.find(x => x.id === route().gid); if (!g || !g.lines) return;
+    const n = +s.dataset.mineStory, i = n - 1;
+    downloadStory({ line: g.lines[i], n, total: g.lines.length, prev: i ? g.lines[i - 1].text : '', peek: g.peek, win: winById(g.lines[i].window) }, g, s);
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-mine]'); if (!b) return;
     const gid = route().gid;
@@ -1541,6 +1969,8 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     if (!loaded) { app.innerHTML = `<div class="empty"><p class="eyebrow">Cargando</p><p>Buscando los recorridos en curso…</p></div>`; return; }
     const r = route();
     if (r.view !== 'proj' && proj.gid) closeProj();
+    if (r.view !== 'wrapped' && wr.gid) closeWrap();
+    if (r.view === 'wrapped') return viewWrapped(r.gid);
     paintTabs(r.view);
     if (r.view === 'ventanas') return viewWindows();
     if (r.view === 'muestra') return viewExpo(r.gid);
@@ -1676,6 +2106,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     }
     loaded = true; setNotice('');
     const typing = document.activeElement?.matches('input, select, textarea');
+    if (r.view === 'wrapped' && wr.gid) return;
     if (r.view === 'proj' && proj.gid && proj.gid !== 'ensayo' && games.find(g => g.id === r.gid)?.status === 'done') return;
     if (r.view === 'ventanas' && loaded && document.getElementById('win-mosaic')) { paintMosaic(); return; }
     if (r.view === 'muestra' && dlg.open) return;
