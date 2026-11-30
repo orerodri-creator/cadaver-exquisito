@@ -1994,9 +1994,9 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
               ${d.windows.map(x => `<option value="${x.id}"${l.manual && l.window === x.id ? ' selected' : ''}>${esc(x.name || 'sin nombre')}${x.place ? ' · ' + esc(x.place) : ''}</option>`).join('')}
               <option value=""${l.manual && !l.window ? ' selected' : ''}>Sin foto</option>
             </select>
-            ${games.find(x => x.id === gid)?.status === 'done' ? '' : grants[gid + ':' + l.n]
+            ${grants[gid + ':' + l.n]
               ? `<div class="grant"><span class="small">Mandale este link a ${esc(l.name || 'quien lo escribió')}. Sirve una sola vez, durante 7 días:</span><code data-grant-url>${esc(grants[gid + ':' + l.n])}</code><button class="linkish" type="button" data-grant-copy="${l.n}">Copiar link</button></div>`
-              : `<button class="linkish" type="button" data-grant="${l.n}">Link para que cambie su verso desde otro dispositivo</button>`}</div>
+              : `<button class="linkish" type="button" data-grant="${l.n}">${games.find(x => x.id === gid)?.status === 'done' ? 'Link para que otro dispositivo lo reconozca como autor' : 'Link para que cambie su verso desde otro dispositivo'}</button>`}</div>
         </div>`; }).join('')}
       <div class="row"><button class="btn quiet" data-act="links-close">Listo</button></div>
     </div>`;
@@ -2021,7 +2021,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     if (!gid) return;
     myLinesLoading.add(gid);  // keep the plain "mine" check from racing this one
     api(`/api/games/${gid}/claim`, { code })
-      .then(r => { myLines[gid] = r; toast('Listo: desde este dispositivo ya podés cambiar tu verso.'); })
+      .then(r => { myLines[gid] = r; toast(r.done ? 'Listo: este dispositivo ya te reconoce como autor de tu verso.' : 'Listo: desde este dispositivo ya podés cambiar tu verso.'); })
       .catch(err => { delete myLines[gid]; toast(err.message); })
       .finally(() => { myLinesLoading.delete(gid); if (route().gid === gid) paintMine(gid); });
   })();

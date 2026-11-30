@@ -555,8 +555,6 @@ def set_link(g, body):
 def grant_line(g, body):
     """Coordinator only: a one-time code that lets the author reach their verse from another device."""
     need_creator(g, body)
-    if g["status"] == "done":
-        raise Fail(409, "El poema ya se reveló y no se puede cambiar.")
     try:
         n = int(body.get("n"))
     except (TypeError, ValueError):
@@ -579,8 +577,6 @@ def claim_line(g, body):
     c = (g.get("claims") or {}).get(code)
     if not c or c.get("exp", 0) < now():
         raise Fail(410, "Ese link ya se usó o venció. Pedile uno nuevo a quien coordina.")
-    if g["status"] == "done":
-        raise Fail(409, "El poema ya se reveló y no se puede cambiar.")
     i = c["n"] - 1
     lines = g.get("lines", [])
     if 0 <= i < len(lines) and not owns(lines[i], pid):
