@@ -1017,12 +1017,16 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   const MK = 900 / 35, MC = Math.cos(38.5 * Math.PI / 180);
   const mainXY = ([lat, lon]) => [(lon + 76) * MK * MC, (-21 - lat) * MK];
   const IK = 210 / 0.55, IC = Math.cos(34.7 * Math.PI / 180), IW = 300, IH = 210;
+  /* Places the coordinator filled in by hand, for verses whose author wrote no findable place. */
+  const PLACE_FIX = { a6b8f89de6: { 2: 'CABA', 10: 'San Justo', 17: 'Almagro, CABA', 20: 'Haedo' } };
+  function fixGeo(gid, l, n) { const f = (PLACE_FIX[gid] || {})[n]; if (f) l.geo = f; return l; }
+  const lineKey = (l, w) => placeKey(l.geo) || placeKey(l.place) || (w ? placeKey(w.place) : null);
   const insXY = ([lat, lon]) => [(lon + 58.80) * IK * IC, (-34.45 - lat) * IK];
   const inBox = ([x, y], w, h, m = 0) => x >= m && x <= w - m && y >= m && y <= h - m;
   function mapPlaces(g) {
     const seen = new Map();
     const add = t => { const k = placeKey(t); if (!k) return; const c = CANON.get(k); if (!seen.has(c)) seen.set(c, { label: placeLabel(k), c: GAZ.get(k), n: 0 }); seen.get(c).n++; };
-    (g.lines || []).forEach(l => add(l.place));
+    (g.lines || []).forEach(l => { const k = lineKey(l); if (k) add(CANON.get(k)); });
     windows.forEach(w => { const k = placeKey(w.place); if (k && !seen.has(CANON.get(k))) add(w.place); });
     return [...seen.values()];
   }
@@ -1066,7 +1070,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   function trip(g) {
     const pts = [];
     (g.lines || []).forEach(l => {
-      const k = placeKey(l.place) || placeKey(winById(l.window)?.place); if (!k) return;
+      const k = lineKey(l, winById(l.window)); if (!k) return;
       const c = GAZ.get(k), last = pts[pts.length - 1];
       if (!last || last[0] !== c[0] || last[1] !== c[1]) pts.push(c);
     });
@@ -1129,7 +1133,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
 
   function projSlides(g) {
     const lines = g.lines || [];
-    const places = [...new Set(lines.map(l => (l.place || '').trim()).filter(Boolean))];
+    const places = [...new Set(lines.map(l => (l.place || '').trim() || l.geo || '').filter(Boolean))];
     const slides = [{ kind: 'intro' }];
     lines.forEach((l, i) => slides.push({ kind: 'verse', l, n: i + 1, total: lines.length, prev: i ? lines[i - 1].text : '', win: winById(l.window) }));
     if (windows.length) slides.push({ kind: 'mosaic' });
@@ -1182,11 +1186,11 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
         ${credit}`;
     } else if (sl.kind === 'verse') {
       const c = sl.win ? `--c:${esc(sl.win.color)}` : '';
-      const xy = fmtCoords(coordsOf(sl.l.place));
+      const gk = lineKey(sl.l, sl.win), xy = fmtCoords(gk ? GAZ.get(gk) : null);
       const text = `<p class="proj-kicker">Parada ${two(sl.n)} / ${two(sl.total)}${xy ? ` · ${xy}` : ''}</p>
         ${sl.prev ? `<p class="proj-prev">${esc(lastWordsOf(sl.prev, g.peek))}</p>` : '<p class="proj-prev">punto de partida</p>'}
         <p class="proj-verse">${esc(sl.l.text)}</p>
-        <p class="proj-sign" style="${c}"><i class="pin"></i><span>${esc(sl.l.name || 'Anónimo')}</span>${sl.l.place ? `<span class="place">— ${esc(sl.l.place)}</span>` : ''}</p>`;
+        <p class="proj-sign" style="${c}"><i class="pin"></i><span>${esc(sl.l.name || 'Anónimo')}</span>${sl.l.place || sl.l.geo ? `<span class="place">— ${esc(sl.l.place || sl.l.geo)}</span>` : ''}</p>`;
       if (sl.win) {
         bg = `<div class="pbg" style="${c}"><img class="blur" src="${winSrc(sl.win)}" alt=""><img class="full" src="${winSrc(sl.win)}" alt=""><i class="tint"></i><i class="glow"></i></div>`;
         stage = `<div class="label">${text}</div>`;
@@ -1480,8 +1484,8 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     const l = en.line, w = en.win;
     const color = w ? w.color : '#BFB49D';
     const name = (l.name || (w && w.name) || 'Anónimo').trim();
-    const placeText = (l.place || (w && w.place) || '').trim();
-    const c = coordsOf(l.place) || (w && coordsOf(w.place));
+    const placeText = (l.place || l.geo || (w && w.place) || '').trim();
+    const gk = lineKey(l, w), c = gk ? GAZ.get(gk) : null;
     const cv = document.createElement('canvas'); cv.width = STORY_W; cv.height = STORY_H;
     const x = cv.getContext('2d');
     const PAPER = '#ECE6D8', INK = '#1F2C30', RED = '#C2462E';
@@ -1598,7 +1602,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   function wrapData(g) {
     const lines = g.lines || [];
     const stops = lines.map((l, i) => {
-      const w = winById(l.window), k = placeKey(l.place) || placeKey(w && w.place);
+      const w = winById(l.window), k = lineKey(l, w);
       return { l, n: i + 1, w, k, c: k ? GAZ.get(k) : null };
     });
     const located = stops.filter(s => s.c);
@@ -1971,7 +1975,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
   /* ---------- Coordinator: which photo goes with each verse (names only, never the hidden text) ---------- */
   function loadLinks(gid) {
     api(`/api/games/${gid}/links`, {})
-      .then(r => { (r.links || []).forEach(fixSign); linkData[gid] = r; })
+      .then(r => { (r.links || []).forEach(l => fixGeo(gid, fixSign(l), l.n)); linkData[gid] = r; })
       .catch(err => { toast(err.message); linkOpen = null; })
       .finally(() => { if (route().gid === gid) paintLinks(gid); });
   }
@@ -1988,7 +1992,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
       ${d.links.map(l => { const w = byId(l.window); const a = autoOf(l);
         return `<div class="link-row">
           <div class="thumb" style="${w ? `background-image:url('${winSrc(w)}')` : ''}"></div>
-          <div><div class="who"><strong>Verso ${l.n}</strong> · ${esc(l.name || 'sin nombre')}${l.place ? ` (${esc(l.place)})` : ''}${l.place ? (coordsOf(l.place) ? `<span class="xy">${fmtCoords(coordsOf(l.place))}</span>` : '<span class="xy miss">lugar sin coordenadas</span>') : ''}${l.manual ? '<span class="manual">unido a mano</span>' : ''}</div>
+          <div><div class="who"><strong>Verso ${l.n}</strong> · ${esc(l.name || 'sin nombre')}${l.place || l.geo ? ` (${esc(l.place || l.geo)})` : ''}${l.place || l.geo ? (lineKey(l) ? `<span class="xy">${fmtCoords(GAZ.get(lineKey(l)))}</span>` : '<span class="xy miss">lugar sin coordenadas</span>') : ''}${l.manual ? '<span class="manual">unido a mano</span>' : ''}</div>
             <select data-link="${l.n}" aria-label="Foto del verso ${l.n}">
               <option value="auto"${l.manual ? '' : ' selected'}>Automático${!l.manual ? (a ? `: ${esc(a.name)}` : ': sin foto') : ''}</option>
               ${d.windows.map(x => `<option value="${x.id}"${l.manual && l.window === x.id ? ' selected' : ''}>${esc(x.name || 'sin nombre')}${x.place ? ' · ' + esc(x.place) : ''}</option>`).join('')}
@@ -2166,7 +2170,7 @@ barcelona|41.3874|2.1686`.split('\n').forEach(row => { const [names, lat, lon] =
     offset = data.serverTime - Date.now() / 1000;
     const prev = new Map(games.map(g => [g.id, g.status]));
     games = data.games;
-    games.forEach(g => (g.lines || []).forEach(fixSign));
+    games.forEach(g => (g.lines || []).forEach((l, i) => fixGeo(g.id, fixSign(l), i + 1)));
     windows = data.windows || [];
     if (myWindowId && !winById(myWindowId) && loaded) { myWindowId = null; store.set('cx.window', null); }
     const r = route();
